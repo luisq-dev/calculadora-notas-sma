@@ -1,0 +1,166 @@
+import { View, StyleSheet } from 'react-native';
+import { Surface, Text, useTheme, IconButton } from 'react-native-paper';
+import type { MD3Theme } from 'react-native-paper';
+import Animated, { FadeInRight, FadeOutLeft, Layout } from 'react-native-reanimated';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { BORDER_RADIUS, BORDER_RADIUS_SM, SPACING, SPACING_SM, SHADOW, scale } from '../constants/layout';
+import { getNoteColor, getNoteColorDark } from '../utils/calculations';
+import type { HistoryEntry } from '../utils/storage';
+
+interface HistoryItemProps {
+  item: HistoryEntry;
+  onDelete?: (id: string) => void;
+}
+
+export function HistoryItem({ item, onDelete }: HistoryItemProps) {
+  const theme = useTheme();
+  const isDark = theme.dark;
+  const noteColor =
+    item.finalNote !== undefined
+      ? isDark
+        ? getNoteColorDark(item.finalNote)
+        : getNoteColor(item.finalNote)
+      : theme.colors.primary;
+  const styles = makeStyles(theme, noteColor);
+
+  const date = new Date(item.timestamp);
+  const formattedDate = format(date, "d 'de' MMM '·' HH:mm", { locale: es });
+
+  return (
+    <Animated.View
+      entering={FadeInRight.springify()}
+      exiting={FadeOutLeft.springify()}
+      layout={Layout.springify()}
+    >
+      <Surface style={styles.card} elevation={1}>
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Text variant="labelSmall" style={styles.badge}>
+              {item.type === 'calculator' ? 'Calculadora' : '¿Cuánto necesito?'}
+            </Text>
+            <Text variant="bodySmall" style={styles.date}>
+              {formattedDate}
+            </Text>
+          </View>
+          {onDelete && (
+            <IconButton
+              icon="delete-outline"
+              size={18}
+              onPress={() => onDelete(item.id)}
+              iconColor={theme.colors.error}
+            />
+          )}
+        </View>
+
+        <View style={styles.details}>
+          {item.type === 'calculator' ? (
+            <View style={styles.inputsRow}>
+              <InputChip label="C1" value={item.inputs.corte1} theme={theme} />
+              <InputChip label="C2" value={item.inputs.corte2} theme={theme} />
+              <InputChip label="C3" value={item.inputs.corte3} theme={theme} />
+              <InputChip label="P" value={item.inputs.parcial} theme={theme} />
+            </View>
+          ) : (
+            <View style={styles.inputsRow}>
+              <InputChip label="C1" value={item.inputs.corte1} theme={theme} />
+              <InputChip label="C2" value={item.inputs.corte2} theme={theme} />
+              <InputChip label="C3" value={item.inputs.corte3} theme={theme} />
+              <InputChip label="Obj" value={item.inputs.target} theme={theme} />
+            </View>
+          )}
+          <Text variant="titleMedium" style={styles.result}>
+            {item.result}
+          </Text>
+        </View>
+      </Surface>
+    </Animated.View>
+  );
+}
+
+function InputChip({
+  label,
+  value,
+  theme,
+}: {
+  label: string;
+  value: number;
+  theme: MD3Theme;
+}) {
+  return (
+    <View style={chipStyles(theme).chip}>
+      <Text variant="labelSmall" style={chipStyles(theme).label}>
+        {label}
+      </Text>
+      <Text variant="bodyMedium" style={chipStyles(theme).value}>
+        {value.toFixed(1)}
+      </Text>
+    </View>
+  );
+}
+
+const chipStyles = (theme: MD3Theme) =>
+  StyleSheet.create({
+    chip: {
+      backgroundColor: theme.colors.surfaceVariant,
+      borderRadius: BORDER_RADIUS_SM,
+      paddingHorizontal: scale(10),
+      paddingVertical: scale(4),
+      alignItems: 'center',
+      minWidth: 48,
+    },
+    label: {
+      color: theme.colors.onSurfaceVariant,
+      marginBottom: 1,
+    },
+    value: {
+      fontWeight: '600',
+      color: theme.colors.onSurface,
+    },
+  });
+
+const makeStyles = (theme: MD3Theme, noteColor: string) =>
+  StyleSheet.create({
+    card: {
+      borderRadius: BORDER_RADIUS,
+      padding: SPACING,
+      marginBottom: SPACING_SM,
+      backgroundColor: theme.colors.surface,
+      ...SHADOW,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: SPACING_SM,
+    },
+    headerLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    badge: {
+      backgroundColor: theme.colors.primaryContainer,
+      color: theme.colors.onPrimaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 4,
+      overflow: 'hidden',
+    },
+    date: {
+      color: theme.colors.onSurfaceVariant,
+    },
+    details: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    inputsRow: {
+      flexDirection: 'row',
+      gap: 6,
+    },
+    result: {
+      fontWeight: '700',
+      color: noteColor,
+    },
+  });

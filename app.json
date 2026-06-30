@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "SMA 5.0",
+    "slug": "SMA_5.0",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/Escudo_Unicartagena.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "sma-50",
+    "splash": {
+      "image": "./assets/Escudo_Unicartagena.png",
+      "backgroundColor": "#FFFFFF",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sma.calculator",
+      "infoPlist": {
+        "UILaunchStoryboardName": "SplashScreen"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/Escudo_Unicartagena.png"
+      },
+      "package": "com.sma.calculator"
+    },
+    "web": {
+      "favicon": "./assets/Escudo_Unicartagena.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-splash-screen"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
