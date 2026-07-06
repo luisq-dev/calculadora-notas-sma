@@ -13,6 +13,7 @@ const noteField = z
   .refine((val) => parseNumber(val) <= 5, 'El valor máximo es 5');
 
 export const calculatorSchema = z.object({
+  asignatura: z.string().trim().optional(),
   corte1: noteField,
   corte2: noteField,
   corte3: noteField,
@@ -20,6 +21,7 @@ export const calculatorSchema = z.object({
 });
 
 export const needsSchema = z.object({
+  asignatura: z.string().trim().optional(),
   corte1: noteField,
   corte2: noteField,
   corte3: noteField,

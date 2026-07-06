@@ -13,6 +13,7 @@ export interface HistoryEntry {
   timestamp: number;
   inputs: Record<string, number>;
   result: string;
+  asignatura?: string;
   finalNote?: number;
   details?: {
     corte1Aport: number;

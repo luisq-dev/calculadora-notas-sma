@@ -12,9 +12,11 @@ interface InputFieldProps {
   control: any;
   error?: FieldError;
   index?: number;
+  keyboardType?: 'decimal-pad' | 'default';
+  placeholder?: string;
 }
 
-export function InputField({ name, label, subtitle, control, error, index = 0 }: InputFieldProps) {
+export function InputField({ name, label, subtitle, control, error, index = 0, keyboardType = 'decimal-pad', placeholder = '0.0' }: InputFieldProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
 
@@ -39,8 +41,8 @@ export function InputField({ name, label, subtitle, control, error, index = 0 }:
             value={value}
             onBlur={onBlur}
             onChangeText={onChange}
-            keyboardType="decimal-pad"
-            placeholder="0.0"
+            keyboardType={keyboardType}
+            placeholder={placeholder}
             placeholderTextColor={theme.colors.outline}
             error={!!error}
             outlineStyle={styles.inputOutline}

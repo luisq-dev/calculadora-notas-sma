@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, ScrollView, StyleSheet, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, ScrollView, StyleSheet, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Text, useTheme, Surface, Snackbar } from 'react-native-paper';
+import { Button, Text, useTheme, Surface, Snackbar, IconButton } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +11,8 @@ import { InputField } from '../../components/InputField';
 import { needsSchema, type NeedsFormData, parseFormNumber } from '../../utils/validation';
 import { calculateNeededPartial, MAX_NOTE, MIN_PASS } from '../../utils/calculations';
 import { addHistoryEntry } from '../../utils/storage';
-import { BORDER_RADIUS, SPACING, SPACING_LG, SPACING_XL, SHADOW, BORDER_RADIUS_SM, FONT_MD, FONT_XL } from '../../constants/layout';
+import { shareText } from '../../utils/share';
+import { BORDER_RADIUS, SPACING, SPACING_SM, SPACING_LG, SPACING_XL, SHADOW, BORDER_RADIUS_SM, FONT_MD, FONT_XL } from '../../constants/layout';
 
 export default function NeedsScreen() {
   const theme = useTheme();
@@ -36,13 +37,14 @@ export default function NeedsScreen() {
     formState: { errors },
   } = useForm<NeedsFormData>({
     resolver: zodResolver(needsSchema),
-    defaultValues: { corte1: '', corte2: '', corte3: '', target: '' },
+    defaultValues: { asignatura: '', corte1: '', corte2: '', corte3: '', target: '' },
   });
 
   const corte1 = watch('corte1');
   const corte2 = watch('corte2');
   const corte3 = watch('corte3');
   const targetVal = watch('target');
+  const asignatura = watch('asignatura');
 
   const allCortesFilled =
     corte1 && corte2 && corte3 &&
@@ -121,6 +123,7 @@ export default function NeedsScreen() {
             : needed <= 0
             ? 'Asegurada'
             : `${needed.toFixed(2)}`,
+        asignatura: data.asignatura?.trim() || undefined,
       };
       await addHistoryEntry(entry);
     },
@@ -134,11 +137,38 @@ export default function NeedsScreen() {
   }, []);
 
   const handleClear = useCallback(() => {
-    reset({ corte1: '', corte2: '', corte3: '', target: '' });
+    reset({ asignatura: '', corte1: '', corte2: '', corte3: '', target: '' });
     setResult(null);
     setMessage(null);
     Keyboard.dismiss();
   }, [reset]);
+
+  const handleShare = useCallback(async () => {
+    if (!result) return;
+    const lines = [
+      `📊 ¿Cuánto necesito? SMA 5.0`,
+    ];
+    if (asignatura?.trim()) {
+      lines.push(`Asignatura: ${asignatura.trim()}`);
+    }
+    lines.push(
+      ``,
+      `Suma cortes: ${result.cortesTotal.toFixed(2)}`,
+      `Nota objetivo: ${result.target.toFixed(2)}`,
+      ``,
+      `🎯 Necesitas en el parcial: ${result.needed.toFixed(2)}`,
+    );
+    const text = lines.join('\n');
+
+    const res = await shareText(text);
+    if (res.copied) {
+      setSnackbarMessage('Copiado al portapapeles.');
+      setSnackbarVisible(true);
+    } else if (!res.ok) {
+      setSnackbarMessage('Error al compartir.');
+      setSnackbarVisible(true);
+    }
+  }, [result, asignatura]);
 
   const messageColors = {
     success: theme.colors.primary,
@@ -148,21 +178,30 @@ export default function NeedsScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onScrollBeginDrag={typeof navigator === 'undefined' ? Keyboard.dismiss : undefined}
+      >
           <View style={styles.form}>
+            <InputField
+              name="asignatura"
+              label="Asignatura"
+              control={control}
+              error={errors.asignatura}
+              index={0}
+              keyboardType="default"
+              placeholder="Nombre de la materia"
+            />
             <InputField
               name="corte1"
               label="Primer Corte"
               subtitle="20%"
               control={control}
               error={errors.corte1}
-              index={0}
+              index={1}
             />
             <InputField
               name="corte2"
@@ -170,7 +209,7 @@ export default function NeedsScreen() {
               subtitle="20%"
               control={control}
               error={errors.corte2}
-              index={1}
+              index={2}
             />
             <InputField
               name="corte3"
@@ -178,7 +217,7 @@ export default function NeedsScreen() {
               subtitle="20%"
               control={control}
               error={errors.corte3}
-              index={2}
+              index={3}
             />
             <InputField
               name="target"
@@ -186,7 +225,7 @@ export default function NeedsScreen() {
               subtitle="5.0"
               control={control}
               error={errors.target}
-              index={3}
+              index={4}
             />
           </View>
 
@@ -239,9 +278,17 @@ export default function NeedsScreen() {
           {result && (
             <Animated.View entering={FadeInDown.delay(300).springify()}>
               <Surface style={styles.detailCard}>
-                <Text variant="titleMedium" style={styles.detailTitle}>
-                  Desglose
-                </Text>
+                <View style={styles.detailHeader}>
+                  <Text variant="titleMedium" style={styles.detailTitle}>
+                    Desglose
+                  </Text>
+                  <IconButton
+                    icon="share-variant"
+                    size={20}
+                    onPress={handleShare}
+                    iconColor={theme.colors.primary}
+                  />
+                </View>
                 <View style={styles.detailRow}>
                   <Text variant="bodyMedium" style={styles.detailLabel}>
                     Suma actual de cortes (60%)
@@ -280,7 +327,6 @@ export default function NeedsScreen() {
           {snackbarMessage}
         </Snackbar>
       </SafeAreaView>
-    </TouchableWithoutFeedback>
   );
 }
 
@@ -292,7 +338,7 @@ const makeStyles = (theme: MD3Theme) =>
     },
     scrollContent: {
       padding: SPACING_LG,
-      paddingBottom: SPACING_XL * 2,
+      paddingBottom: SPACING_XL * 3,
     },
     form: {
       marginBottom: SPACING,
@@ -334,10 +380,15 @@ const makeStyles = (theme: MD3Theme) =>
       backgroundColor: theme.colors.surface,
       ...SHADOW,
     },
+    detailHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: SPACING_SM,
+    },
     detailTitle: {
       fontWeight: '600',
       color: theme.colors.onSurfaceVariant,
-      marginBottom: SPACING,
     },
     detailRow: {
       flexDirection: 'row',

@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react';
-import { View, ScrollView, Share, StyleSheet, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { useState, useCallback } from 'react';
+import { View, ScrollView, StyleSheet, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Text, useTheme, Snackbar } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
@@ -10,7 +10,8 @@ import { InputField } from '../../components/InputField';
 import { ResultCard } from '../../components/ResultCard';
 import { calculatorSchema, type CalculatorFormData, parseFormNumber } from '../../utils/validation';
 import { calculateFinalNote } from '../../utils/calculations';
-import { addHistoryEntry, saveLastCalculation, clearLastCalculation, getLastCalculation } from '../../utils/storage';
+import { addHistoryEntry } from '../../utils/storage';
+import { shareText } from '../../utils/share';
 import { SPACING, SPACING_LG, SPACING_XL, BORDER_RADIUS_SM, FONT_MD } from '../../constants/layout';
 
 export default function CalculatorScreen() {
@@ -28,19 +29,14 @@ export default function CalculatorScreen() {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<CalculatorFormData>({
     resolver: zodResolver(calculatorSchema),
-    defaultValues: { corte1: '', corte2: '', corte3: '', parcial: '' },
+    defaultValues: { asignatura: '', corte1: '', corte2: '', corte3: '', parcial: '' },
   });
 
-  useEffect(() => {
-    getLastCalculation().then((entry) => {
-      if (entry && entry.type === 'calculator' && entry.details && entry.finalNote !== undefined) {
-        setResult({ finalNote: entry.finalNote, details: entry.details });
-      }
-    });
-  }, []);
+  const asignatura = watch('asignatura');
 
   const onSubmit = useCallback(
     async (data: CalculatorFormData) => {
@@ -60,11 +56,11 @@ export default function CalculatorScreen() {
         timestamp: Date.now(),
         inputs: { corte1: c1, corte2: c2, corte3: c3, parcial: p },
         result: `${finalNote.toFixed(2)}`,
+        asignatura: data.asignatura?.trim() || undefined,
         finalNote,
         details,
       };
       await addHistoryEntry(entry);
-      await saveLastCalculation(entry);
     },
     []
   );
@@ -75,16 +71,20 @@ export default function CalculatorScreen() {
   }, []);
 
   const handleClear = useCallback(() => {
-    reset({ corte1: '', corte2: '', corte3: '', parcial: '' });
+    reset({ asignatura: '', corte1: '', corte2: '', corte3: '', parcial: '' });
     setResult(null);
-    clearLastCalculation();
     Keyboard.dismiss();
   }, [reset]);
 
   const handleShare = useCallback(async () => {
     if (!result) return;
-    const text = [
+    const lines = [
       `📊 Nota SMA 5.0`,
+    ];
+    if (asignatura?.trim()) {
+      lines.push(`Asignatura: ${asignatura.trim()}`);
+    }
+    lines.push(
       ``,
       `Aporte Primer Corte: ${result.details.corte1Aport.toFixed(2)}`,
       `Aporte Segundo Corte: ${result.details.corte2Aport.toFixed(2)}`,
@@ -93,101 +93,112 @@ export default function CalculatorScreen() {
       `Aporte Parcial: ${result.details.parcialAport.toFixed(2)}`,
       ``,
       `🎯 Nota Final: ${result.finalNote.toFixed(2)}`,
-    ].join('\n');
+    );
+    const text = lines.join('\n');
 
-    try {
-      await Share.share({ message: text, title: 'SMA 5.0' });
-    } catch {
+    const res = await shareText(text);
+    if (res.copied) {
+      setSnackbarMessage('Copiado al portapapeles.');
+      setSnackbarVisible(true);
+    } else if (!res.ok) {
       setSnackbarMessage('Error al compartir.');
       setSnackbarVisible(true);
     }
-  }, [result]);
+  }, [result, asignatura]);
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          onScrollBeginDrag={typeof navigator === 'undefined' ? Keyboard.dismiss : undefined}
         >
-          <View style={styles.form}>
-            <InputField
-              name="corte1"
-              label="Primer Corte"
-              subtitle="20%"
-              control={control}
-              error={errors.corte1}
-              index={0}
-            />
-            <InputField
-              name="corte2"
-              label="Segundo Corte"
-              subtitle="20%"
-              control={control}
-              error={errors.corte2}
-              index={1}
-            />
-            <InputField
-              name="corte3"
-              label="Tercer Corte"
-              subtitle="20%"
-              control={control}
-              error={errors.corte3}
-              index={2}
-            />
-            <InputField
-              name="parcial"
-              label="Parcial Final"
-              subtitle="40%"
-              control={control}
-              error={errors.parcial}
-              index={3}
-            />
-          </View>
+        <View style={styles.form}>
+          <InputField
+            name="asignatura"
+            label="Asignatura"
+            control={control}
+            error={errors.asignatura}
+            index={0}
+            keyboardType="default"
+            placeholder="Nombre de la materia"
+          />
+          <InputField
+            name="corte1"
+            label="Primer Corte"
+            subtitle="20%"
+            control={control}
+            error={errors.corte1}
+            index={1}
+          />
+          <InputField
+            name="corte2"
+            label="Segundo Corte"
+            subtitle="20%"
+            control={control}
+            error={errors.corte2}
+            index={2}
+          />
+          <InputField
+            name="corte3"
+            label="Tercer Corte"
+            subtitle="20%"
+            control={control}
+            error={errors.corte3}
+            index={3}
+          />
+          <InputField
+            name="parcial"
+            label="Parcial Final"
+            subtitle="40%"
+            control={control}
+            error={errors.parcial}
+            index={4}
+          />
+        </View>
 
-          <View style={styles.buttons}>
-            <Button
-              mode="contained"
-              onPress={handleSubmit(onSubmit, onError)}
-              style={styles.button}
-              contentStyle={styles.buttonContent}
-              labelStyle={styles.buttonLabel}
-              icon="calculator"
-            >
-              Calcular
-            </Button>
-            <Button
-              mode="outlined"
-              onPress={handleClear}
-              style={styles.button}
-              contentStyle={styles.buttonContent}
-              labelStyle={styles.buttonLabel}
-              icon="close-circle-outline"
-            >
-              Limpiar
-            </Button>
-          </View>
+        <View style={styles.buttons}>
+          <Button
+            mode="contained"
+            onPress={handleSubmit(onSubmit, onError)}
+            style={styles.button}
+            contentStyle={styles.buttonContent}
+            labelStyle={styles.buttonLabel}
+            icon="calculator"
+          >
+            Calcular
+          </Button>
+          <Button
+            mode="outlined"
+            onPress={handleClear}
+            style={styles.button}
+            contentStyle={styles.buttonContent}
+            labelStyle={styles.buttonLabel}
+            icon="close-circle-outline"
+          >
+            Limpiar
+          </Button>
+        </View>
 
-          {result && (
-            <ResultCard
-              finalNote={result.finalNote}
-              details={result.details}
-              onShare={handleShare}
-            />
-          )}
-        </ScrollView>
+        {result && (
+          <ResultCard
+            finalNote={result.finalNote}
+            details={result.details}
+            onShare={handleShare}
+          />
+        )}
+      </ScrollView>
 
-        <Snackbar
-          visible={snackbarVisible}
-          onDismiss={() => setSnackbarVisible(false)}
-          duration={3000}
-          style={styles.snackbar}
-        >
-          {snackbarMessage}
-        </Snackbar>
-      </SafeAreaView>
-    </TouchableWithoutFeedback>
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={3000}
+        style={styles.snackbar}
+      >
+        {snackbarMessage}
+      </Snackbar>
+    </SafeAreaView>
   );
 }
 
@@ -199,7 +210,7 @@ const makeStyles = (theme: MD3Theme) =>
     },
     scrollContent: {
       padding: SPACING_LG,
-      paddingBottom: SPACING_XL * 2,
+      paddingBottom: SPACING_XL * 3,
     },
     form: {
       marginBottom: SPACING,

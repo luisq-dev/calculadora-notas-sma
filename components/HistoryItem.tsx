@@ -39,6 +39,11 @@ export function HistoryItem({ item, onDelete }: HistoryItemProps) {
             <Text variant="labelSmall" style={styles.badge}>
               {item.type === 'calculator' ? 'Calculadora' : '¿Cuánto necesito?'}
             </Text>
+            {item.asignatura && (
+              <Text variant="labelSmall" style={styles.asignatura} numberOfLines={1}>
+                {item.asignatura}
+              </Text>
+            )}
             <Text variant="bodySmall" style={styles.date}>
               {formattedDate}
             </Text>
@@ -138,6 +143,8 @@ const makeStyles = (theme: MD3Theme, noteColor: string) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
+      flex: 1,
+      flexWrap: 'wrap',
     },
     badge: {
       backgroundColor: theme.colors.primaryContainer,
@@ -146,6 +153,17 @@ const makeStyles = (theme: MD3Theme, noteColor: string) =>
       paddingVertical: 2,
       borderRadius: 4,
       overflow: 'hidden',
+    },
+    asignatura: {
+      backgroundColor: theme.colors.secondaryContainer,
+      color: theme.colors.onSecondaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 4,
+      overflow: 'hidden',
+      fontWeight: '600',
+      flexShrink: 1,
+      maxWidth: 150,
     },
     date: {
       color: theme.colors.onSurfaceVariant,

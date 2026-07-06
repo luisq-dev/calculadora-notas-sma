@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "SMA 5.0",
-    "slug": "SMA_5.0",
+    "name": "Calculadora SMA",
+    "slug": "calculadora-sma",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/Escudo_Unicartagena.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "sma-50",
+    "scheme": "calculadora-sma",
     "splash": {
       "image": "./assets/Escudo_Unicartagena.png",
       "backgroundColor": "#FFFFFF",
@@ -20,11 +20,11 @@
       }
     },
     "android": {
+      "package": "com.sma.calculator",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/Escudo_Unicartagena.png"
-      },
-      "package": "com.sma.calculator"
+      }
     },
     "web": {
       "favicon": "./assets/Escudo_Unicartagena.png"
@@ -35,6 +35,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "83f34b58-4adf-4982-9d43-78bccc413e84"
+      }
     }
   }
 }

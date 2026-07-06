@@ -1,10 +1,9 @@
-import { View, ScrollView, StyleSheet, Linking } from 'react-native';
+import { View, Image, ScrollView, StyleSheet, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Surface, Text, useTheme, Divider } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppLogo } from '../../components/AppLogo';
 import {
   BORDER_RADIUS, SPACING, SPACING_LG, SPACING_XL, SHADOW,
   LOGO_SIZE, scale,
@@ -23,7 +22,11 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.springify()} style={styles.header}>
-          <AppLogo size={LOGO_SIZE + 16} />
+          <Image
+            source={require('../../assets/escudo.png')}
+            style={{ width: LOGO_SIZE + 16, height: LOGO_SIZE + 16 }}
+            resizeMode="contain"
+          />
           <Text variant="headlineMedium" style={styles.appName}>
             SMA 5.0
           </Text>
@@ -39,7 +42,7 @@ export default function AboutScreen() {
             </Text>
             <Text variant="bodyMedium" style={styles.description}>
               SMA 5.0 es una calculadora de notas diseñada para estudiantes
-              de la universidad Unicartagena. Permite calcular la nota definitiva de una
+              de la Universidad de Unicartagena. Permite calcular la nota definitiva de una
               asignatura según el sistema de evaluación basado en cortes.
             </Text>
             <Divider style={styles.divider} />
@@ -147,7 +150,8 @@ const weightStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    width: 130,
+    width: 150,
+    flexShrink: 0,
   },
   dot: {
     width: 8,
@@ -165,8 +169,9 @@ const weightStyles = StyleSheet.create({
   },
   weightText: {
     fontWeight: '600',
-    width: 40,
+    width: 44,
     textAlign: 'right',
+    flexShrink: 0,
   },
 });
 
