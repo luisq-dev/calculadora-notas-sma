@@ -1,12 +1,12 @@
 {
   "expo": {
     "name": "Calculadora SMA",
-    "slug": "calculadora-sma",
+    "slug": "calculadora-notas-sma",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/Escudo_Unicartagena.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "calculadora-sma",
+    "scheme": "calculadora-notas-sma",
     "splash": {
       "image": "./assets/Escudo_Unicartagena.png",
       "backgroundColor": "#FFFFFF",
@@ -21,6 +21,7 @@
     },
     "android": {
       "package": "com.sma.calculator",
+      "icon": "./assets/Escudo_Unicartagena_icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/Escudo_Unicartagena.png"

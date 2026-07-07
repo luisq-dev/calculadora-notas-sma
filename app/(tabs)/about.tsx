@@ -1,6 +1,6 @@
 import { View, Image, ScrollView, StyleSheet, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Surface, Text, useTheme, Divider } from 'react-native-paper';
+import { Surface, Text, useTheme, Divider, Button } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -83,6 +83,26 @@ export default function AboutScreen() {
             <Text variant="bodySmall" style={styles.copyright}>
               © {new Date().getFullYear()} SMA 5.0. Todos los derechos reservados.
             </Text>
+          </Surface>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(400).springify()}>
+          <Surface style={styles.card}>
+            <Text variant="titleMedium" style={styles.sectionTitle}>
+              Versión Web
+            </Text>
+            <Text variant="bodyMedium" style={styles.description}>
+              También puedes usar la calculadora desde tu navegador sin instalar nada.
+            </Text>
+            <Button
+              mode="contained"
+              icon="web"
+              onPress={() => Linking.openURL('https://calculadora-notas-lzfquq5ui-luisq-devs-projects.vercel.app/')}
+              style={styles.webButton}
+              contentStyle={styles.webButtonContent}
+            >
+              Abrir en el navegador
+            </Button>
           </Surface>
         </Animated.View>
       </ScrollView>
@@ -262,5 +282,12 @@ const makeStyles = (theme: MD3Theme) =>
     },
     weightRow: {
       marginTop: 4,
+    },
+    webButton: {
+      marginTop: SPACING,
+      borderRadius: BORDER_RADIUS,
+    },
+    webButtonContent: {
+      paddingVertical: 6,
     },
   });
