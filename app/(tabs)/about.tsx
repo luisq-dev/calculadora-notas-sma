@@ -1,19 +1,21 @@
 import { View, Image, ScrollView, StyleSheet, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Surface, Text, useTheme, Divider, Button } from 'react-native-paper';
+import { Text, useTheme, Divider, Button } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
-  BORDER_RADIUS, SPACING, SPACING_LG, SPACING_XL, SHADOW,
+  BORDER_RADIUS, SPACING, SPACING_LG, SPACING_XL,
   LOGO_SIZE, scale,
 } from '../../constants/layout';
+import { neuExtrude } from '../../utils/neumorphism';
 
-const VERSION = '1.0.0';
+const VERSION = '1.3.0';
 
 export default function AboutScreen() {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const isDark = theme.dark;
+  const styles = makeStyles(theme, isDark);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -36,7 +38,7 @@ export default function AboutScreen() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(100).springify()}>
-          <Surface style={styles.card}>
+          <View style={[styles.card, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 6 })]}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
               Acerca de
             </Text>
@@ -50,16 +52,16 @@ export default function AboutScreen() {
               Sistema de Evaluación
             </Text>
             <View style={styles.weightRow}>
-              <WeightBar label="Primer Corte" weight="20%" index={0} />
-              <WeightBar label="Segundo Corte" weight="20%" index={1} />
-              <WeightBar label="Tercer Corte" weight="20%" index={2} />
-              <WeightBar label="Parcial Final" weight="40%" index={3} isLast />
+              <WeightBar label="Primer Corte" weight="20%" index={0} isDark={isDark} />
+              <WeightBar label="Segundo Corte" weight="20%" index={1} isDark={isDark} />
+              <WeightBar label="Tercer Corte" weight="20%" index={2} isDark={isDark} />
+              <WeightBar label="Parcial Final" weight="40%" index={3} isLast isDark={isDark} />
             </View>
-          </Surface>
+          </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(200).springify()}>
-          <Surface style={styles.card}>
+          <View style={[styles.card, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 6 })]}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
               Tecnologías
             </Text>
@@ -67,11 +69,11 @@ export default function AboutScreen() {
             <TechBadge label="Expo" icon="rocket-launch" theme={theme} />
             <TechBadge label="TypeScript" icon="language-typescript" theme={theme} />
             <TechBadge label="React Native Paper" icon="material-design" theme={theme} />
-          </Surface>
+          </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(300).springify()}>
-          <Surface style={styles.card}>
+          <View style={[styles.card, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 6 })]}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
               Desarrollado por
             </Text>
@@ -83,27 +85,30 @@ export default function AboutScreen() {
             <Text variant="bodySmall" style={styles.copyright}>
               © {new Date().getFullYear()} SMA 5.0. Todos los derechos reservados.
             </Text>
-          </Surface>
+          </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(400).springify()}>
-          <Surface style={styles.card}>
+          <View style={[styles.card, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 6 })]}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
               Versión Web
             </Text>
             <Text variant="bodyMedium" style={styles.description}>
               También puedes usar la calculadora desde tu navegador sin instalar nada.
             </Text>
-            <Button
-              mode="contained"
-              icon="web"
-              onPress={() => Linking.openURL('https://calculadora-notas-lzfquq5ui-luisq-devs-projects.vercel.app/')}
-              style={styles.webButton}
-              contentStyle={styles.webButtonContent}
-            >
-              Abrir en el navegador
-            </Button>
-          </Surface>
+            <View style={[styles.neuButtonWrapper, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 5, intensity: 0.9 })]}>
+              <Button
+                mode="contained"
+                icon="web"
+                onPress={() => Linking.openURL('https://calculadora-notas-lzfquq5ui-luisq-devs-projects.vercel.app/')}
+                style={[styles.webButton, { backgroundColor: theme.colors.primary }]}
+                contentStyle={styles.webButtonContent}
+                textColor="#FFFFFF"
+              >
+                Abrir en el navegador
+              </Button>
+            </View>
+          </View>
         </Animated.View>
       </ScrollView>
     </SafeAreaView>
@@ -115,18 +120,19 @@ function WeightBar({
   weight,
   index,
   isLast,
+  isDark,
 }: {
   label: string;
   weight: string;
   index: number;
   isLast?: boolean;
+  isDark: boolean;
 }) {
   const theme = useTheme();
   const colors = ['#2563EB', '#6366F1', '#7C3AED', '#2563EB'];
-  const isDark = theme.dark;
   const bgColors = isDark
-    ? ['#1E3A5F', '#312E81', '#4C1D95', '#1E3A5F']
-    : ['#DBEAFE', '#E0E7FF', '#EDE9FE', '#DBEAFE'];
+    ? ['#2A3A5A', '#353560', '#3D2D60', '#2A3A5A']
+    : ['#BFC9E0', '#C7C8E0', '#D0C4E0', '#BFC9E0'];
 
   return (
     <View style={weightStyles.row}>
@@ -231,7 +237,7 @@ const techStyles = (theme: MD3Theme) =>
     },
   });
 
-const makeStyles = (theme: MD3Theme) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -260,7 +266,6 @@ const makeStyles = (theme: MD3Theme) =>
       padding: SPACING_LG,
       marginBottom: SPACING,
       backgroundColor: theme.colors.surface,
-      ...SHADOW,
     },
     sectionTitle: {
       fontWeight: '600',
@@ -283,8 +288,11 @@ const makeStyles = (theme: MD3Theme) =>
     weightRow: {
       marginTop: 4,
     },
-    webButton: {
+    neuButtonWrapper: {
       marginTop: SPACING,
+      backgroundColor: theme.colors.surface,
+    },
+    webButton: {
       borderRadius: BORDER_RADIUS,
     },
     webButtonContent: {

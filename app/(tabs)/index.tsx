@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Text, useTheme, Surface, Snackbar, IconButton } from 'react-native-paper';
+import { Button, Text, useTheme, Snackbar, IconButton } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,11 +12,13 @@ import { needsSchema, type NeedsFormData, parseFormNumber } from '../../utils/va
 import { calculateNeededPartial, MAX_NOTE, MIN_PASS } from '../../utils/calculations';
 import { addHistoryEntry } from '../../utils/storage';
 import { shareText } from '../../utils/share';
-import { BORDER_RADIUS, SPACING, SPACING_SM, SPACING_LG, SPACING_XL, SHADOW, BORDER_RADIUS_SM, FONT_MD, FONT_XL } from '../../constants/layout';
+import { BORDER_RADIUS, SPACING, SPACING_SM, SPACING_LG, SPACING_XL, BORDER_RADIUS_SM, FONT_MD, FONT_XL } from '../../constants/layout';
+import { neuExtrude, neuInset } from '../../utils/neumorphism';
 
 export default function NeedsScreen() {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const isDark = theme.dark;
+  const styles = makeStyles(theme, isDark);
 
   const [result, setResult] = useState<{
     needed: number;
@@ -230,31 +232,37 @@ export default function NeedsScreen() {
           </View>
 
           <View style={styles.buttons}>
-            <Button
-              mode="contained"
-              onPress={handleSubmit(onSubmit, onError)}
-              style={styles.button}
-              contentStyle={styles.buttonContent}
-              labelStyle={styles.buttonLabel}
-              icon="target"
-            >
-              Calcular
-            </Button>
-            <Button
-              mode="outlined"
-              onPress={handleClear}
-              style={styles.button}
-              contentStyle={styles.buttonContent}
-              labelStyle={styles.buttonLabel}
-              icon="close-circle-outline"
-            >
-              Limpiar
-            </Button>
+            <View style={[styles.neuButtonWrapper, neuExtrude(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 5, intensity: 0.9 })]}>
+              <Button
+                mode="contained"
+                onPress={handleSubmit(onSubmit, onError)}
+                style={[styles.button, { backgroundColor: theme.colors.primary }]}
+                contentStyle={styles.buttonContent}
+                labelStyle={styles.buttonLabel}
+                icon="target"
+                textColor="#FFFFFF"
+              >
+                Calcular
+              </Button>
+            </View>
+            <View style={[styles.neuButtonWrapper, neuExtrude(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 4, intensity: 0.7 })]}>
+              <Button
+                mode="outlined"
+                onPress={handleClear}
+                style={[styles.button, { backgroundColor: theme.colors.surface }]}
+                contentStyle={styles.buttonContent}
+                labelStyle={styles.buttonLabel}
+                icon="close-circle-outline"
+                textColor={theme.colors.onSurface}
+              >
+                Limpiar
+              </Button>
+            </View>
           </View>
 
           {message && (
             <Animated.View entering={FadeInDown.delay(150).springify()}>
-              <Surface style={[styles.messageCard, { borderLeftColor: messageColors[messageType] }]}>
+              <View style={[styles.messageCard, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 5 }), { borderLeftColor: messageColors[messageType] }]}>
                 <MaterialCommunityIcons
                   name={
                     messageType === 'success'
@@ -271,13 +279,13 @@ export default function NeedsScreen() {
                 <Text variant="bodyLarge" style={[styles.messageText, { color: theme.colors.onSurface }]}>
                   {message}
                 </Text>
-              </Surface>
+              </View>
             </Animated.View>
           )}
 
           {result && (
             <Animated.View entering={FadeInDown.delay(300).springify()}>
-              <Surface style={styles.detailCard}>
+              <View style={[styles.detailCard, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 6 })]}>
                 <View style={styles.detailHeader}>
                   <Text variant="titleMedium" style={styles.detailTitle}>
                     Desglose
@@ -313,7 +321,7 @@ export default function NeedsScreen() {
                     {result.needed.toFixed(2)}
                   </Text>
                 </View>
-              </Surface>
+              </View>
             </Animated.View>
           )}
         </ScrollView>
@@ -330,7 +338,7 @@ export default function NeedsScreen() {
   );
 }
 
-const makeStyles = (theme: MD3Theme) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -347,8 +355,11 @@ const makeStyles = (theme: MD3Theme) =>
       flexDirection: 'row',
       gap: 12,
     },
-    button: {
+    neuButtonWrapper: {
       flex: 1,
+      backgroundColor: theme.colors.surface,
+    },
+    button: {
       borderRadius: BORDER_RADIUS_SM,
     },
     buttonContent: {
@@ -367,18 +378,15 @@ const makeStyles = (theme: MD3Theme) =>
       gap: 12,
       borderLeftWidth: 4,
       backgroundColor: theme.colors.surface,
-      ...SHADOW,
     },
     messageText: {
       flex: 1,
       fontWeight: '500',
     },
     detailCard: {
-      borderRadius: BORDER_RADIUS,
       padding: SPACING_LG,
       marginTop: SPACING,
       backgroundColor: theme.colors.surface,
-      ...SHADOW,
     },
     detailHeader: {
       flexDirection: 'row',

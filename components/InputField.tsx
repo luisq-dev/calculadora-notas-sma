@@ -4,6 +4,7 @@ import type { MD3Theme } from 'react-native-paper';
 import { Controller, type FieldError } from 'react-hook-form';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { BORDER_RADIUS, BORDER_RADIUS_SM, SPACING, SPACING_SM, FONT_XL } from '../constants/layout';
+import { neuInset } from '../utils/neumorphism';
 
 interface InputFieldProps {
   name: string;
@@ -18,7 +19,8 @@ interface InputFieldProps {
 
 export function InputField({ name, label, subtitle, control, error, index = 0, keyboardType = 'decimal-pad', placeholder = '0.0' }: InputFieldProps) {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const isDark = theme.dark;
+  const styles = makeStyles(theme, isDark);
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 80).springify()} style={styles.container}>
@@ -32,28 +34,30 @@ export function InputField({ name, label, subtitle, control, error, index = 0, k
           </Text>
         )}
       </View>
-      <Controller
-        name={name}
-        control={control}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            mode="outlined"
-            value={value}
-            onBlur={onBlur}
-            onChangeText={onChange}
-            keyboardType={keyboardType}
-            placeholder={placeholder}
-            placeholderTextColor={theme.colors.outline}
-            error={!!error}
-            outlineStyle={styles.inputOutline}
-            contentStyle={styles.inputContent}
-            style={styles.input}
-            theme={{
-              roundness: BORDER_RADIUS_SM,
-            }}
-          />
-        )}
-      />
+      <View style={[styles.inputWrapper, neuInset(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 4 })]}>
+        <Controller
+          name={name}
+          control={control}
+          render={({ field: { onChange, onBlur, value } }) => (
+            <TextInput
+              mode="outlined"
+              value={value}
+              onBlur={onBlur}
+              onChangeText={onChange}
+              keyboardType={keyboardType}
+              placeholder={placeholder}
+              placeholderTextColor={theme.colors.outline}
+              error={!!error}
+              outlineStyle={styles.inputOutline}
+              contentStyle={styles.inputContent}
+              style={styles.input}
+              theme={{
+                roundness: BORDER_RADIUS_SM,
+              }}
+            />
+          )}
+        />
+      </View>
       {error && (
         <Text variant="bodySmall" style={styles.error}>
           {error.message}
@@ -63,7 +67,7 @@ export function InputField({ name, label, subtitle, control, error, index = 0, k
   );
 }
 
-const makeStyles = (theme: MD3Theme) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean) =>
   StyleSheet.create({
     container: {
       marginBottom: SPACING,
@@ -82,13 +86,15 @@ const makeStyles = (theme: MD3Theme) =>
       color: theme.colors.primary,
       fontWeight: '600',
     },
-    input: {
+    inputWrapper: {
       backgroundColor: theme.colors.surface,
+    },
+    input: {
+      backgroundColor: 'transparent',
       fontSize: FONT_XL,
     },
     inputOutline: {
-      borderRadius: BORDER_RADIUS_SM,
-      borderWidth: 1.5,
+      borderWidth: 0,
     },
     inputContent: {
       paddingVertical: 8,

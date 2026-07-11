@@ -1,11 +1,12 @@
 import { View, StyleSheet } from 'react-native';
-import { Surface, Text, useTheme, IconButton } from 'react-native-paper';
+import { Text, useTheme, IconButton } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import Animated, { FadeInRight, FadeOutLeft, Layout } from 'react-native-reanimated';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { BORDER_RADIUS, BORDER_RADIUS_SM, SPACING, SPACING_SM, SHADOW, scale } from '../constants/layout';
+import { BORDER_RADIUS, BORDER_RADIUS_SM, SPACING, SPACING_SM, scale } from '../constants/layout';
 import { getNoteColor, getNoteColorDark } from '../utils/calculations';
+import { neuExtrude } from '../utils/neumorphism';
 import type { HistoryEntry } from '../utils/storage';
 
 interface HistoryItemProps {
@@ -23,6 +24,7 @@ export function HistoryItem({ item, onDelete }: HistoryItemProps) {
         : getNoteColor(item.finalNote)
       : theme.colors.primary;
   const styles = makeStyles(theme, noteColor);
+  const neuExt = neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 5, intensity: 0.8 });
 
   const date = new Date(item.timestamp);
   const formattedDate = format(date, "d 'de' MMM '·' HH:mm", { locale: es });
@@ -33,7 +35,7 @@ export function HistoryItem({ item, onDelete }: HistoryItemProps) {
       exiting={FadeOutLeft.springify()}
       layout={Layout.springify()}
     >
-      <Surface style={styles.card} elevation={1}>
+      <View style={[styles.card, neuExt]}>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <Text variant="labelSmall" style={styles.badge}>
@@ -61,24 +63,24 @@ export function HistoryItem({ item, onDelete }: HistoryItemProps) {
         <View style={styles.details}>
           {item.type === 'calculator' ? (
             <View style={styles.inputsRow}>
-              <InputChip label="C1" value={item.inputs.corte1} theme={theme} />
-              <InputChip label="C2" value={item.inputs.corte2} theme={theme} />
-              <InputChip label="C3" value={item.inputs.corte3} theme={theme} />
-              <InputChip label="P" value={item.inputs.parcial} theme={theme} />
+              <InputChip label="C1" value={item.inputs.corte1} theme={theme} isDark={isDark} />
+              <InputChip label="C2" value={item.inputs.corte2} theme={theme} isDark={isDark} />
+              <InputChip label="C3" value={item.inputs.corte3} theme={theme} isDark={isDark} />
+              <InputChip label="P" value={item.inputs.parcial} theme={theme} isDark={isDark} />
             </View>
           ) : (
             <View style={styles.inputsRow}>
-              <InputChip label="C1" value={item.inputs.corte1} theme={theme} />
-              <InputChip label="C2" value={item.inputs.corte2} theme={theme} />
-              <InputChip label="C3" value={item.inputs.corte3} theme={theme} />
-              <InputChip label="Obj" value={item.inputs.target} theme={theme} />
+              <InputChip label="C1" value={item.inputs.corte1} theme={theme} isDark={isDark} />
+              <InputChip label="C2" value={item.inputs.corte2} theme={theme} isDark={isDark} />
+              <InputChip label="C3" value={item.inputs.corte3} theme={theme} isDark={isDark} />
+              <InputChip label="Obj" value={item.inputs.target} theme={theme} isDark={isDark} />
             </View>
           )}
           <Text variant="titleMedium" style={styles.result}>
             {item.result}
           </Text>
         </View>
-      </Surface>
+      </View>
     </Animated.View>
   );
 }
@@ -87,13 +89,15 @@ function InputChip({
   label,
   value,
   theme,
+  isDark,
 }: {
   label: string;
   value: number;
   theme: MD3Theme;
+  isDark: boolean;
 }) {
   return (
-    <View style={chipStyles(theme).chip}>
+    <View style={[chipStyles(theme).chip, neuExtrude(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 3, intensity: 0.5 })]}>
       <Text variant="labelSmall" style={chipStyles(theme).label}>
         {label}
       </Text>
@@ -107,7 +111,7 @@ function InputChip({
 const chipStyles = (theme: MD3Theme) =>
   StyleSheet.create({
     chip: {
-      backgroundColor: theme.colors.surfaceVariant,
+      backgroundColor: theme.colors.surface,
       borderRadius: BORDER_RADIUS_SM,
       paddingHorizontal: scale(10),
       paddingVertical: scale(4),
@@ -127,11 +131,9 @@ const chipStyles = (theme: MD3Theme) =>
 const makeStyles = (theme: MD3Theme, noteColor: string) =>
   StyleSheet.create({
     card: {
-      borderRadius: BORDER_RADIUS,
       padding: SPACING,
       marginBottom: SPACING_SM,
       backgroundColor: theme.colors.surface,
-      ...SHADOW,
     },
     header: {
       flexDirection: 'row',

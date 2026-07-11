@@ -1,9 +1,10 @@
 import { View, StyleSheet } from 'react-native';
-import { Surface, Text, useTheme, IconButton } from 'react-native-paper';
+import { Text, useTheme, IconButton } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { BORDER_RADIUS, SPACING, SPACING_SM, SPACING_LG, FONT_HERO, SHADOW, scale, moderateScale } from '../constants/layout';
+import { BORDER_RADIUS, SPACING, SPACING_SM, SPACING_LG, FONT_HERO, scale } from '../constants/layout';
 import { getNoteColor, getNoteColorDark, MAX_NOTE } from '../utils/calculations';
+import { neuExtrude } from '../utils/neumorphism';
 
 interface ResultCardProps {
   finalNote: number;
@@ -21,7 +22,7 @@ export function ResultCard({ finalNote, details, onShare }: ResultCardProps) {
   const theme = useTheme();
   const isDark = theme.dark;
   const noteColor = isDark ? getNoteColorDark(finalNote) : getNoteColor(finalNote);
-  const styles = makeStyles(theme, noteColor);
+  const styles = makeStyles(theme, isDark, noteColor);
 
   const maxWeight = MAX_NOTE;
   const bars = [
@@ -33,7 +34,7 @@ export function ResultCard({ finalNote, details, onShare }: ResultCardProps) {
 
   return (
     <Animated.View entering={FadeInDown.delay(200).springify()}>
-      <Surface style={styles.card} elevation={2}>
+      <View style={[styles.card, neuExtrude(isDark, { borderRadius: BORDER_RADIUS, distance: 7 })]}>
         <View style={styles.header}>
           <Text variant="titleMedium" style={styles.headerTitle}>
             Resultado
@@ -97,7 +98,7 @@ export function ResultCard({ finalNote, details, onShare }: ResultCardProps) {
           </View>
           <DetailRow label="Aporte Parcial Final" value={details.parcialAport} theme={theme} />
         </View>
-      </Surface>
+      </View>
     </Animated.View>
   );
 }
@@ -140,14 +141,12 @@ const detailStyles = (theme: MD3Theme) =>
     },
   });
 
-const makeStyles = (theme: MD3Theme, noteColor: string) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean, noteColor: string) =>
   StyleSheet.create({
     card: {
-      borderRadius: BORDER_RADIUS,
       padding: SPACING_LG,
       marginTop: SPACING_LG,
       backgroundColor: theme.colors.surface,
-      ...SHADOW,
     },
     header: {
       flexDirection: 'row',

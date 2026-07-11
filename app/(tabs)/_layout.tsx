@@ -4,6 +4,7 @@ import { useTheme, IconButton, Text } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeMode } from '../../hooks/useThemeMode';
+import { neuExtrude, neuInset } from '../../utils/neumorphism';
 
 export default function TabLayout() {
   const theme = useTheme();
@@ -15,7 +16,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: true,
         header: () => (
-          <View style={styles.header}>
+          <View style={[styles.header, neuExtrude(isDark, { borderRadius: 0, distance: 4, intensity: 0.6 })]}>
             <View style={styles.headerLeft}>
               <Image
                 source={require('../../assets/Escudo_Unicartagena.png')}
@@ -49,13 +50,13 @@ export default function TabLayout() {
         tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.outline,
-          borderTopWidth: 0.5,
+          borderTopWidth: 0,
           paddingTop: 4,
           paddingBottom: 8,
           height: 60,
           elevation: 0,
           shadowOpacity: 0,
+          borderTopColor: 'transparent',
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -114,8 +115,7 @@ const makeStyles = (theme: MD3Theme) =>
       paddingTop: 48,
       paddingBottom: 8,
       backgroundColor: theme.colors.surface,
-      borderBottomWidth: 0.5,
-      borderBottomColor: theme.colors.outline,
+      borderBottomWidth: 0,
     },
     headerLeft: {
       flexDirection: 'row',

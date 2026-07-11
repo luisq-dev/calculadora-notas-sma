@@ -9,10 +9,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { HistoryItem } from '../../components/HistoryItem';
 import { getHistory, clearHistory, removeHistoryEntry, type HistoryEntry } from '../../utils/storage';
 import { SPACING, SPACING_SM, SPACING_LG, SPACING_XL, BORDER_RADIUS_SM } from '../../constants/layout';
+import { neuExtrude } from '../../utils/neumorphism';
 
 export default function HistoryScreen() {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const isDark = theme.dark;
+  const styles = makeStyles(theme, isDark);
 
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -113,7 +115,7 @@ export default function HistoryScreen() {
   );
 }
 
-const makeStyles = (theme: MD3Theme) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,

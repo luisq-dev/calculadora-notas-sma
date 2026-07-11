@@ -5,7 +5,6 @@ import { Button, Text, useTheme, Snackbar } from 'react-native-paper';
 import type { MD3Theme } from 'react-native-paper';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { InputField } from '../../components/InputField';
 import { ResultCard } from '../../components/ResultCard';
 import { calculatorSchema, type CalculatorFormData, parseFormNumber } from '../../utils/validation';
@@ -13,10 +12,12 @@ import { calculateFinalNote } from '../../utils/calculations';
 import { addHistoryEntry } from '../../utils/storage';
 import { shareText } from '../../utils/share';
 import { SPACING, SPACING_LG, SPACING_XL, BORDER_RADIUS_SM, FONT_MD } from '../../constants/layout';
+import { neuExtrude } from '../../utils/neumorphism';
 
 export default function CalculatorScreen() {
   const theme = useTheme();
-  const styles = makeStyles(theme);
+  const isDark = theme.dark;
+  const styles = makeStyles(theme, isDark);
 
   const [result, setResult] = useState<{
     finalNote: number;
@@ -159,26 +160,32 @@ export default function CalculatorScreen() {
         </View>
 
         <View style={styles.buttons}>
-          <Button
-            mode="contained"
-            onPress={handleSubmit(onSubmit, onError)}
-            style={styles.button}
-            contentStyle={styles.buttonContent}
-            labelStyle={styles.buttonLabel}
-            icon="calculator"
-          >
-            Calcular
-          </Button>
-          <Button
-            mode="outlined"
-            onPress={handleClear}
-            style={styles.button}
-            contentStyle={styles.buttonContent}
-            labelStyle={styles.buttonLabel}
-            icon="close-circle-outline"
-          >
-            Limpiar
-          </Button>
+          <View style={[styles.neuButtonWrapper, neuExtrude(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 5, intensity: 0.9 })]}>
+            <Button
+              mode="contained"
+              onPress={handleSubmit(onSubmit, onError)}
+              style={[styles.button, { backgroundColor: theme.colors.primary }]}
+              contentStyle={styles.buttonContent}
+              labelStyle={styles.buttonLabel}
+              icon="calculator"
+              textColor="#FFFFFF"
+            >
+              Calcular
+            </Button>
+          </View>
+          <View style={[styles.neuButtonWrapper, neuExtrude(isDark, { borderRadius: BORDER_RADIUS_SM, distance: 4, intensity: 0.7 })]}>
+            <Button
+              mode="outlined"
+              onPress={handleClear}
+              style={[styles.button, { backgroundColor: theme.colors.surface }]}
+              contentStyle={styles.buttonContent}
+              labelStyle={styles.buttonLabel}
+              icon="close-circle-outline"
+              textColor={theme.colors.onSurface}
+            >
+              Limpiar
+            </Button>
+          </View>
         </View>
 
         {result && (
@@ -202,7 +209,7 @@ export default function CalculatorScreen() {
   );
 }
 
-const makeStyles = (theme: MD3Theme) =>
+const makeStyles = (theme: MD3Theme, isDark: boolean) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -219,8 +226,11 @@ const makeStyles = (theme: MD3Theme) =>
       flexDirection: 'row',
       gap: 12,
     },
-    button: {
+    neuButtonWrapper: {
       flex: 1,
+      backgroundColor: theme.colors.surface,
+    },
+    button: {
       borderRadius: BORDER_RADIUS_SM,
     },
     buttonContent: {
